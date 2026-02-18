@@ -1,0 +1,9 @@
+# Codemixture has zero runtime dependencies.
+# This file is for optional extras only.
+
+# Optional: file watching
+# watchdog>=3.0
+
+# Development
+# pytest>=7.0
+# ruff>=0.4
