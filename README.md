@@ -5,23 +5,27 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/github/actions/workflow/status/evanjpw/codemixture/test.yml?label=tests)](https://github.com/evanjpw/codemixture/actions)
 
-A literate programming system for the AI coding era.
+Literate programming for humans and AI, working together.
 
-Programs are written as markdown documents with executable code in standard fenced code blocks. The prose — design rationale, specifications, constraints, prompts — is interwoven with the code. The documents are simultaneously human-readable documentation, AI-readable context, and executable programs.
+In 1984, Donald Knuth introduced [literate programming](https://en.wikipedia.org/wiki/Literate_programming) — the idea that programs should be written as literature, with prose explaining the design and code implementing it, woven together in a single document. The idea was right. The tooling never caught on.
 
-## The Problem
+Codemixture picks up where Knuth left off, redesigned for how software is actually built today: **by humans and AI agents collaborating on the same codebase.** When an AI agent opens a codemixture document, it gets the design rationale, constraints, and intent surrounding every piece of code — not scattered across stale READMEs, commit messages, and Slack threads, but right there, interwoven with the implementation. When a human reads the same document, they get a program that explains itself.
 
-Code and documentation live in separate worlds. Comments rot. READMEs drift. Design docs go stale the moment code ships. AI coding agents work from context that's scattered across files, commit messages, and Slack threads.
+## Why Now
 
-## The Idea
+AI coding agents are transforming software development, but they work from context that's fragmented and lossy. The *why* behind code lives in documents that drift from the implementation. The *what* lives in code that's stripped of intent. Agents guess at both.
 
-What if the documentation *was* the program? What if the markdown you write to explain your design also contained the code that implements it?
+Codemixture solves this by making the documentation and the code the same artifact:
 
-Codemixture documents are valid CommonMark. Code lives in standard fenced code blocks. Metadata lives in invisible HTML comments. Macros are expressed as comments in the target language. Everything renders correctly on GitHub, in VS Code, in any markdown viewer — with zero preprocessing.
+- **The prose is context for the AI.** Design rationale, constraints, and intent are always current because they live next to the code they describe.
+- **The code is the implementation.** Standard fenced code blocks, valid in their target language, extracted by tangling.
+- **The document is the source of truth.** Not the generated code, not a separate spec — the markdown file itself.
 
-## Example
+Unlike Knuth's WEB system, codemixture documents are **valid CommonMark** — they render on GitHub, in VS Code, in any markdown viewer with zero preprocessing. And unlike WEB, the macros are **valid comments** in the target language, so code blocks pass linters and language servers unchanged.
 
-Here's a complete codemixture document:
+## What It Looks Like
+
+A complete codemixture document:
 
 ````markdown
 # Hello World
@@ -159,6 +163,10 @@ See `codemixture.md` for the complete format specification, including:
 - Cross-document references
 - Multiple output files
 - Metadata fields
+
+## Acknowledgments
+
+Codemixture builds on Donald Knuth's literate programming, which introduced the fundamental insight that programs should be written for humans to read. The concepts of tangling (extracting code) and weaving (producing documentation) originate in his [WEB](https://en.wikipedia.org/wiki/WEB) system (1984). Subsequent tools — [noweb](https://www.cs.tufts.edu/~nr/noweb/), [org-babel](https://orgmode.org/worg/org-contrib/babel/), [Literate](https://zyedidia.github.io/literate/) — explored variations on the theme. Codemixture is a new take, shaped by the emergence of AI coding agents as first-class participants in the development process.
 
 ## License
 

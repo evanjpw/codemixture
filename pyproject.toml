@@ -1,7 +1,7 @@
 [project]
 name = "codemixture"
 version = "0.1.0"
-description = "A literate programming system for the AI coding era"
+description = "Literate programming for humans and AI, working together"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
