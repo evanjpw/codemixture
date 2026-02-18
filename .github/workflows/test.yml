@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Bootstrap
+        run: |
+          uv run --python ${{ matrix.python-version }} python bootstrap.py tangler.md
+          uv run --python ${{ matrix.python-version }} python bootstrap.py cli.md
+
+      - name: Sync
+        run: uv sync --python ${{ matrix.python-version }} --all-extras
+
+      - name: Tangle
+        run: uv run cm tangle tangler.md cli.md checker.md watcher.md
+
+      - name: Check
+        run: uv run cm check tangler.md cli.md checker.md watcher.md
+
+      - name: Lint
+        run: uv run ruff check src/ tests/
+
+      - name: Test
+        run: uv run pytest tests/ -v

@@ -1,5 +1,10 @@
 # Codemixture
 
+[![PyPI](https://img.shields.io/pypi/v/codemixture)](https://pypi.org/project/codemixture/)
+[![Python](https://img.shields.io/pypi/pyversions/codemixture)](https://pypi.org/project/codemixture/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/github/actions/workflow/status/evanjpw/codemixture/test.yml?label=tests)](https://github.com/evanjpw/codemixture/actions)
+
 A literate programming system for the AI coding era.
 
 Programs are written as markdown documents with executable code in standard fenced code blocks. The prose — design rationale, specifications, constraints, prompts — is interwoven with the code. The documents are simultaneously human-readable documentation, AI-readable context, and executable programs.
@@ -59,20 +64,47 @@ def main():
 ```
 ````
 
+## Install
+
+```bash
+pip install codemixture
+```
+
+Or with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv pip install codemixture
+```
+
+For file watching support:
+
+```bash
+pip install codemixture[watch]
+```
+
 ## Quick Start
 
 ```bash
-# Clone and bootstrap
-git clone <repo-url> && cd codemixture
-python3 bootstrap.py tangler.md
-python3 bootstrap.py cli.md
+# Create a new project
+cm init myproject --language python
 
-# Install with uv
+# Write your program as markdown, then tangle it
+cm tangle myproject.md
+
+# Validate documents
+cm check myproject.md
+
+# Watch for changes and re-tangle automatically
+cm watch myproject.md
+```
+
+### From Source
+
+```bash
+git clone https://github.com/evanjpw/codemixture && cd codemixture
+python3 bootstrap.py tangler.md && python3 bootstrap.py cli.md
 uv sync --all-extras
-
-# Tangle, check, test
 uv run cm tangle tangler.md cli.md checker.md watcher.md
-uv run cm check tangler.md cli.md checker.md watcher.md
 uv run pytest tests/ -v
 ```
 

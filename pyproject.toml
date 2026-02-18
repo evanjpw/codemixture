@@ -5,6 +5,9 @@ description = "A literate programming system for the AI coding era"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
+authors = [
+    { name = "Evan Williams" },
+]
 keywords = ["literate-programming", "markdown", "tangling", "ai"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -17,6 +20,12 @@ classifiers = [
     "Topic :: Software Development :: Code Generators",
     "Topic :: Text Processing :: Markup :: Markdown",
 ]
+
+[project.urls]
+Homepage = "https://github.com/evanjpw/codemixture"
+Repository = "https://github.com/evanjpw/codemixture"
+Issues = "https://github.com/evanjpw/codemixture/issues"
+Documentation = "https://github.com/evanjpw/codemixture/blob/main/codemixture.md"
 
 [project.optional-dependencies]
 watch = ["watchdog>=3.0"]
