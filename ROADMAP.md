@@ -49,6 +49,15 @@ Optional enhanced documentation output — cross-reference links, table of conte
 - GitHub Action for `cm tangle && cm check`
 - Pre-commit hook
 
+### Workflow documentation
+
+The retro_robots example project produced a detailed process log documenting the
+human-AI collaboration workflow (see `nah/retro_robots_log.md`). Key findings are
+now in the README's "The Workflow" section. Future work:
+- Expand into a standalone workflow guide or tutorial
+- Build more example projects to test whether the workflow generalizes across
+  domains (games, CLIs, libraries, web services)
+
 ## Design Decisions to Make
 
 ### Source file layout convention
@@ -60,7 +69,15 @@ Currently the `.md` source files sit in the project root. Should we recommend a 
 
 ### Test document convention
 
-Tests are currently regular `.py` files (necessary for the tangler itself to avoid circular dependency). But for user projects, should we support test documents — a `tests.md` that tangles to `test_*.py`? What would the convention look like?
+**Answered (from retro_robots experiment):** User projects should put tests in
+codemixture documents. Convention: `<name>_tests.md` tangles to `tests/test_<name>.py`.
+The test document includes prose explaining what's verified and why — this prevents
+tests from being ephemeral and undocumented. The tangler's own tests remain plain
+`.py` files to avoid circular dependency.
+
+Invariant/fuzz tests should be standard practice for any stateful system. The
+retro_robots fuzz test (5,000 random games, 4 invariants checked every turn) found
+a collision bug that 23 scenario tests missed.
 
 ### LLM guide convention
 

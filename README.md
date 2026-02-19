@@ -7,13 +7,21 @@
 
 Literate programming for humans and AI, working together.
 
-In 1984, Donald Knuth introduced [literate programming](https://en.wikipedia.org/wiki/Literate_programming) — the idea that programs should be written as literature, with prose explaining the design and code implementing it, woven together in a single document. The idea was right. The tooling never caught on.
+In 1984, Donald Knuth introduced [literate programming](https://en.wikipedia.org/wiki/Literate_programming) — the idea
+that programs should be written as literature, with prose explaining the design and code implementing it, woven together
+in a single document. The idea was right. The tooling never caught on.
 
-Codemixture picks up where Knuth left off, redesigned for how software is actually built today: **by humans and AI agents collaborating on the same codebase.** When an AI agent opens a codemixture document, it gets the design rationale, constraints, and intent surrounding every piece of code — not scattered across stale READMEs, commit messages, and Slack threads, but right there, interwoven with the implementation. When a human reads the same document, they get a program that explains itself.
+Codemixture picks up where Knuth left off, redesigned for how software is actually built today: **by humans and AI
+agents collaborating on the same codebase.** When an AI agent opens a codemixture document, it gets the design
+rationale, constraints, and intent surrounding every piece of code — not scattered across stale READMEs, commit
+messages, and Slack threads, but right there, interwoven with the implementation. When a human reads the same document,
+they get a program that explains itself.
 
 ## Why Now
 
-AI coding agents are transforming software development, but they work from context that's fragmented and lossy. The *why* behind code lives in documents that drift from the implementation. The *what* lives in code that's stripped of intent. Agents guess at both.
+AI coding agents are transforming software development, but they work from context that's fragmented and lossy. The
+*why* behind code lives in documents that drift from the implementation. The *what* lives in code that's stripped of
+intent. Agents guess at both.
 
 Codemixture solves this by making the documentation and the code the same artifact:
 
@@ -21,7 +29,9 @@ Codemixture solves this by making the documentation and the code the same artifa
 - **The code is the implementation.** Standard fenced code blocks, valid in their target language, extracted by tangling.
 - **The document is the source of truth.** Not the generated code, not a separate spec — the markdown file itself.
 
-Unlike Knuth's WEB system, codemixture documents are **valid CommonMark** — they render on GitHub, in VS Code, in any markdown viewer with zero preprocessing. And unlike WEB, the macros are **valid comments** in the target language, so code blocks pass linters and language servers unchanged.
+Unlike Knuth's WEB system, codemixture documents are **valid CommonMark** — they render on GitHub, in VS Code, in any
+markdown viewer with zero preprocessing. And unlike WEB, the macros are **valid comments** in the target language, so
+code blocks pass linters and language servers unchanged.
 
 ## What It Looks Like
 
@@ -49,7 +59,8 @@ if __name__ == "__main__":
 
 Run `cm tangle hello.md` and out comes `hello.py`.
 
-For more complex programs, named sections let you define code in the order that makes sense for explanation, then assemble it in the order the language requires:
+For more complex programs, named sections let you define code in the order that makes sense for explanation, then
+assemble it in the order the language requires:
 
 ````markdown
 ```python
@@ -77,7 +88,7 @@ pip install codemixture
 Or with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv pip install codemixture
+uv tool install codemixture
 ```
 
 For file watching support:
@@ -141,6 +152,48 @@ cm watch *.md           # Requires: pip install codemixture[watch]
 cm init myproject --language python
 ```
 
+## The Workflow
+
+Codemixture isn't just a file format — it's a way of working. We developed this workflow by building projects with it
+(see `examples/retro_robots/` and `nah/retro_robots_log.md` for the full process log).
+
+### Prose first, code second
+
+Write the prose section before writing the code block. The prose is the spec — it captures design intent, constraints,
+and rationale. Review the prose before implementing it. This is the highest-leverage review point: if the prose is wrong,
+every line of code that follows will be wrong.
+
+### The review cycle
+
+Three natural checkpoints in a human-AI collaboration:
+
+1. **After prose, before code.** The human reviews the AI's prose draft. This is where design conflicts surface — the
+   human might say "also add arrow key support" or "use ABC instead of Protocol." Cheaper to catch here than after
+   implementation.
+2. **After architectural changes.** Abstraction boundaries, protocol designs, and module splits have lasting
+   consequences. Pause for alignment.
+3. **After tests.** Tests encode what "correct" means. Both collaborators should agree on that definition.
+
+### Testing strategy
+
+Scenario tests verify that specific cases work. Invariant tests verify that nothing is fundamentally broken. Both are
+needed. When code has multiple interacting branches, test pairwise combinations — not just each branch in isolation.
+Fuzz tests that check invariants across thousands of random inputs catch interaction bugs that targeted scenarios miss.
+
+Tests belong in codemixture documents too. A `*_tests.md` document tangles to test files and includes prose explaining
+what's verified and why. This keeps tests from being ephemeral.
+
+### The document is the anti-DRY mechanism
+
+A common problem with AI-generated code is accumulation of superseded implementations. Codemixture's narrative structure
+resists this: if a function isn't part of the story, it doesn't belong. Dead code is conspicuous in a document that
+reads as prose. The narrative is a structural constraint that keeps the codebase clean.
+
+### Bidirectional review
+
+The AI should review the human's edits, not just implement requests. The human should review the AI's prose, not just
+approve code. The collaboration is mutual.
+
 ## Self-Hosting
 
 Codemixture is written in codemixture. The `.md` files in this repository are the source of truth:
@@ -166,7 +219,12 @@ See `codemixture.md` for the complete format specification, including:
 
 ## Acknowledgments
 
-Codemixture builds on Donald Knuth's literate programming, which introduced the fundamental insight that programs should be written for humans to read. The concepts of tangling (extracting code) and weaving (producing documentation) originate in his [WEB](https://en.wikipedia.org/wiki/WEB) system (1984). Subsequent tools — [noweb](https://www.cs.tufts.edu/~nr/noweb/), [org-babel](https://orgmode.org/worg/org-contrib/babel/), [Literate](https://zyedidia.github.io/literate/) — explored variations on the theme. Codemixture is a new take, shaped by the emergence of AI coding agents as first-class participants in the development process.
+Codemixture builds on Donald Knuth's literate programming, which introduced the fundamental insight that programs
+should be written for humans to read. The concepts of tangling (extracting code) and weaving (producing documentation)
+originate in his [WEB](https://en.wikipedia.org/wiki/WEB) system (1984). Subsequent tools —
+[noweb](https://www.cs.tufts.edu/~nr/noweb/), [org-babel](https://orgmode.org/worg/org-contrib/babel/),
+[Literate](https://zyedidia.github.io/literate/) — explored variations on the theme. Codemixture is a new take, shaped
+by the emergence of AI coding agents as first-class participants in the development process.
 
 ## License
 
