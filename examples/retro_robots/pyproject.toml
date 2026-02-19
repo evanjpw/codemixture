@@ -1,0 +1,16 @@
+[project]
+name = "retro-robots"
+version = "0.1.0"
+description = "Classic robots terminal game, built with codemixture"
+requires-python = ">=3.11"
+license = "MIT"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[project.scripts]
+retro-robots = "retro_robots.game:main"
+
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
