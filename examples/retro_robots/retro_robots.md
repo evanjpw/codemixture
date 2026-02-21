@@ -50,6 +50,15 @@ wreckage (junk) of previous collisions.
 - **Numpad** was considered but deferred — it could interfere with the planned
   count-prefix feature (e.g., `3h` = move left 3 times).
 
+**Implemented in iteration 4:**
+- **Text renderer** (`retro_robots_text_renderer.md` → `text_renderer.py`).
+  First document split. `StringRenderer` renders to strings (useful for
+  testing and headless environments), `LineInput` reads from stdin. Selected
+  via `--renderer text`. Uses Python imports from the engine, not
+  cross-document `@include` — the renderer is a consumer of the engine's
+  public API. Proved the protocol abstraction works with a real second
+  implementation.
+
 **Deferred features** (planned for future iterations):
 - Teleport (jump to a random safe position — risky but powerful). Design
   tradeoff: how much risk? Can you teleport onto junk or into a robot?
@@ -58,11 +67,11 @@ wreckage (junk) of previous collisions.
   evolving the document when control flow changes.
 - Run-far (Shift+direction: move until blocked or in danger)
 - Count prefixes (e.g., `3h` = move left 3 times). Conflicts with numpad.
-- Alternative renderers (pygame, web, or even a simple string renderer for
-  testing). This is the natural point to split into multiple codemixture
-  documents — the game engine stays in `retro_robots.md`, each renderer gets
-  its own document. Would exercise cross-document references and prove the
-  protocol abstraction works in practice, not just in theory.
+- Pygame renderer. Now that the text renderer established the document-split
+  pattern, pygame would exercise it again with a heavier dependency. When a
+  third renderer arrives, refactor `main()` to use a renderer registry
+  (`dict[str, ...]`) instead of `if`/`elif`.
+- Other renderers (web, AI player). Each gets its own codemixture document.
 
 **Build note:** This project is tangled from the parent codemixture project:
 `uv run cm tangle examples/retro_robots/retro_robots.md`. You cannot tangle
@@ -83,6 +92,7 @@ cell. The border is not part of the coordinate space — it's a rendering concer
 
 from __future__ import annotations
 
+import argparse
 import curses
 import random
 from dataclasses import dataclass, field
@@ -399,8 +409,10 @@ has no idea whether it's running in a terminal, a GUI window, or a test harness.
 The cycle is: draw, get input, move player, move robots, resolve collisions,
 check for level completion.
 
-`main()` wires the curses implementations and launches the loop inside
-`curses.wrapper`, which handles terminal setup and teardown.
+`main()` selects the renderer based on the `--renderer` command-line argument.
+The default is `curses` (the original interactive terminal renderer). Passing
+`--renderer text` uses the plain-text renderer from `text_renderer.py`, which
+works in any environment — headless, piped, or over SSH.
 
 ```python
 
@@ -441,14 +453,27 @@ def game_loop(renderer: Renderer, input_handler: InputHandler) -> int:
 
 
 def main() -> None:
-    """Entry point."""
-    def run(stdscr: curses.window) -> int:
-        curses.curs_set(0)
-        stdscr.keypad(True)
-        renderer = CursesRenderer(stdscr)
-        input_handler = CursesInput(stdscr)
-        return game_loop(renderer, input_handler)
-    curses.wrapper(run)
+    """Entry point. Selects renderer via --renderer flag."""
+    parser = argparse.ArgumentParser(description="Retro Robots")
+    parser.add_argument(
+        "--renderer", default="curses", choices=["curses", "text"],
+        help="renderer to use (default: curses)",
+    )
+    args = parser.parse_args()
+
+    if args.renderer == "text":
+        from retro_robots.text_renderer import LineInput, StringRenderer
+        renderer: Renderer = StringRenderer()
+        input_handler: InputHandler = LineInput()
+        game_loop(renderer, input_handler)
+    else:
+        def run(stdscr: curses.window) -> int:
+            curses.curs_set(0)
+            stdscr.keypad(True)
+            renderer = CursesRenderer(stdscr)
+            input_handler = CursesInput(stdscr)
+            return game_loop(renderer, input_handler)
+        curses.wrapper(run)
 ```
 
 ## Package Boilerplate

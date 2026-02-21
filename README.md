@@ -155,7 +155,8 @@ cm init myproject --language python
 ## The Workflow
 
 Codemixture isn't just a file format — it's a way of working. We developed this workflow by building projects with it
-(see `examples/retro_robots/` and `nah/retro_robots_log.md` for the full process log).
+(see `examples/retro_robots/`). We are working on a process for collecting insights from these projects & feeding them
+back to the codemixture tools/documents/prompts/procedures. We will eventually share this meta-process to allow collaborators to use it.
 
 ### Prose first, code second
 

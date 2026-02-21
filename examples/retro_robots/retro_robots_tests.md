@@ -44,6 +44,7 @@ from retro_robots.game import (
     move_robots,
     resolve_collisions,
 )
+from retro_robots.text_renderer import LineInput, StringRenderer
 
 
 class FakeRenderer:
@@ -542,5 +543,130 @@ class TestProtocolCompliance:
     def test_fake_input_is_input_handler(self) -> None:
         """Our test double satisfies the InputHandler protocol."""
         handler: InputHandler = FakeInput(["x"])
+        assert hasattr(handler, "get_command")
+```
+
+## String Renderer
+
+The `StringRenderer` is the first real alternative renderer — not a test
+double, but a complete implementation that produces visible output. These
+tests verify that it renders the board correctly: borders, player, robots,
+junk, status line, and game-over screen.
+
+Since `StringRenderer` accumulates frames as strings, we can inspect the
+rendered output directly. With `print_frames=False`, it renders silently —
+perfect for testing.
+
+```python
+
+
+class TestStringRenderer:
+    def test_protocol_compliance(self) -> None:
+        """StringRenderer satisfies the Renderer protocol."""
+        renderer: Renderer = StringRenderer(print_frames=False)
+        assert hasattr(renderer, "draw_board")
+        assert hasattr(renderer, "show_game_over")
+
+    def test_renders_empty_board(self) -> None:
+        """An empty board has borders and the player, nothing else."""
+        state = GameState(width=5, height=3)
+        state.player = (2, 1)
+        state.robots = []
+        renderer = StringRenderer(print_frames=False)
+        renderer.draw_board(state)
+        assert len(renderer.frames) == 1
+        frame = renderer.frames[0]
+        lines = frame.split("\n")
+        # Top and bottom borders
+        assert lines[0] == "+-----+"
+        assert lines[4] == "+-----+"
+        # Player at (2, 1) → row 2, column 3 (1-indexed within border)
+        assert lines[2][3] == "@"
+
+    def test_renders_robots_and_junk(self) -> None:
+        state = GameState(width=5, height=3)
+        state.player = (0, 0)
+        state.robots = [(4, 2)]
+        state.junk = {(2, 1)}
+        renderer = StringRenderer(print_frames=False)
+        renderer.draw_board(state)
+        frame = renderer.frames[0]
+        lines = frame.split("\n")
+        assert lines[1][1] == "@"    # player at (0,0)
+        assert lines[2][3] == "*"    # junk at (2,1)
+        assert lines[3][5] == "+"    # robot at (4,2)
+
+    def test_status_line(self) -> None:
+        state = GameState(width=5, height=3)
+        state.player = (0, 0)
+        state.robots = [(1, 1), (2, 2)]
+        state.score = 42
+        state.level = 3
+        renderer = StringRenderer(print_frames=False)
+        renderer.draw_board(state)
+        frame = renderer.frames[0]
+        assert "Score: 42" in frame
+        assert "Level: 3" in frame
+        assert "Robots: 2" in frame
+
+    def test_accumulates_frames(self) -> None:
+        state = GameState(width=5, height=3)
+        state.player = (0, 0)
+        state.robots = []
+        renderer = StringRenderer(print_frames=False)
+        renderer.draw_board(state)
+        renderer.draw_board(state)
+        renderer.draw_board(state)
+        assert len(renderer.frames) == 3
+
+    def test_game_over_frame(self) -> None:
+        state = GameState(width=5, height=3)
+        state.player = (0, 0)
+        state.robots = []
+        state.score = 100
+        renderer = StringRenderer(print_frames=False)
+        renderer.show_game_over(state)
+        assert len(renderer.frames) == 1
+        frame = renderer.frames[0]
+        assert "GAME OVER" in frame
+        assert "Final score: 100" in frame
+
+    def test_game_loop_with_string_renderer(self) -> None:
+        """StringRenderer works with the real game loop."""
+        renderer = StringRenderer(print_frames=False)
+        input_handler = FakeInput(["l", "l", "x"])
+        game_loop(renderer, input_handler)
+        assert len(renderer.frames) >= 2
+        # Every frame should have borders
+        for frame in renderer.frames:
+            assert frame.startswith("+")
+
+    def test_matches_curses_layout(self) -> None:
+        """The text renderer produces the same visual layout as curses."""
+        state = GameState(width=10, height=5)
+        state.player = (5, 2)
+        state.robots = [(1, 1)]
+        state.junk = {(8, 4)}
+        renderer = StringRenderer(print_frames=False)
+        renderer.draw_board(state)
+        lines = renderer.frames[0].split("\n")
+        # Board dimensions: width+2 border columns, height+2 border rows
+        assert len(lines[0]) == 12  # +----------+
+        assert len(lines) >= 7      # 5 interior + 2 border + status
+```
+
+## Line Input
+
+`LineInput` reads commands from stdin. We can't easily test actual stdin
+reading in a unit test, but we can verify the protocol compliance and test
+the class structure.
+
+```python
+
+
+class TestLineInput:
+    def test_protocol_compliance(self) -> None:
+        """LineInput satisfies the InputHandler protocol."""
+        handler: InputHandler = LineInput()
         assert hasattr(handler, "get_command")
 ```
